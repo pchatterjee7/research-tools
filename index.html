@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oncology Research Writing Tools</title>
+<style>
+  :root {
+    --teal-dark: #0F6E56;
+    --teal-mid: #1D9E75;
+    --teal-light: #E1F5EE;
+    --teal-pale: #9FE1CB;
+    --text: #1a1a1a;
+    --text-muted: #5a5a5a;
+    --text-hint: #999;
+    --bg: #f8f7f4;
+    --surface: #ffffff;
+    --border: rgba(0,0,0,0.12);
+    --border-strong: rgba(0,0,0,0.22);
+    --radius: 10px;
+    --radius-sm: 6px;
+    --font: 'Georgia', 'Times New Roman', serif;
+    --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --text: #e8e6e0;
+      --text-muted: #a0a09a;
+      --text-hint: #666;
+      --bg: #1a1a17;
+      --surface: #242420;
+      --border: rgba(255,255,255,0.1);
+      --border-strong: rgba(255,255,255,0.2);
+      --teal-light: #0a3328;
+      --teal-pale: #0d4a38;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-ui);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* Header */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+  }
+  .header-inner {
+    max-width: 860px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo-mark {
+    width: 28px; height: 28px;
+    background: var(--teal-dark);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .logo-mark svg { width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 2; }
+  .logo-text { font-size: 15px; font-weight: 600; color: var(--text); letter-spacing: -0.01em; }
+  .logo-sub { font-size: 12px; color: var(--text-muted); margin-left: 4px; font-weight: 400; }
+  .key-btn {
+    font-size: 12px;
+    padding: 6px 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-family: var(--font-ui);
+    transition: all 0.15s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .key-btn:hover { background: var(--teal-light); color: var(--teal-dark); border-color: var(--teal-mid); }
+  .key-dot { width: 7px; height: 7px; border-radius: 50%; background: #ccc; }
+  .key-dot.set { background: #1D9E75; }
+
+  /* Key Modal */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 100;
+    align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 1.75rem;
+    max-width: 460px;
+    width: calc(100% - 2rem);
+    border: 1px solid var(--border);
+  }
+  .modal h2 { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+  .modal p { font-size: 13px; color: var(--text-muted); line-height: 1.6; margin-bottom: 1rem; }
+  .modal p a { color: var(--teal-mid); text-decoration: none; }
+  .modal input {
+    width: 100%; padding: 9px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-ui); font-size: 13px;
+    background: var(--bg); color: var(--text);
+    margin-bottom: 12px;
+    font-family: monospace;
+  }
+  .modal input:focus { outline: none; border-color: var(--teal-mid); }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+  .btn-save {
+    padding: 8px 18px; font-size: 13px; font-weight: 500;
+    background: var(--teal-dark); color: #fff;
+    border: none; border-radius: var(--radius-sm);
+    cursor: pointer; font-family: var(--font-ui);
+    transition: opacity 0.15s;
+  }
+  .btn-save:hover { opacity: 0.88; }
+  .btn-cancel {
+    padding: 8px 18px; font-size: 13px;
+    background: none; color: var(--text-muted);
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    cursor: pointer; font-family: var(--font-ui);
+  }
+  .privacy-note {
+    font-size: 11px; color: var(--text-hint);
+    margin-top: 10px; line-height: 1.5;
+  }
+
+  /* Main layout */
+  main { max-width: 860px; margin: 0 auto; padding: 2rem; }
+
+  /* Tabs */
+  .tabs {
+    display: flex; gap: 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 2rem;
+  }
+  .tab {
+    padding: 10px 22px;
+    font-size: 14px; font-weight: 500;
+    color: var(--text-muted);
+    border: none; background: none;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all 0.15s;
+    font-family: var(--font-ui);
+  }
+  .tab.active { color: var(--teal-dark); border-bottom-color: var(--teal-dark); }
+  .tab:hover:not(.active) { color: var(--text); }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .card-title {
+    font-size: 12px; font-weight: 600; letter-spacing: 0.06em;
+    text-transform: uppercase; color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+
+  /* Form elements */
+  .field { margin-bottom: 1.1rem; }
+  label {
+    display: block; font-size: 12px; font-weight: 500;
+    color: var(--text-muted); margin-bottom: 5px;
+    letter-spacing: 0.03em; text-transform: uppercase;
+  }
+  textarea {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-family: var(--font-ui); font-size: 14px;
+    color: var(--text); background: var(--bg);
+    resize: vertical; min-height: 110px;
+    line-height: 1.65;
+    transition: border-color 0.15s;
+  }
+  textarea:focus { outline: none; border-color: var(--teal-mid); }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 1.1rem; }
+  select {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 10px;
+    font-family: var(--font-ui); font-size: 13px;
+    color: var(--text); background: var(--bg);
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  select:focus { outline: none; border-color: var(--teal-mid); }
+
+  /* Action row */
+  .action-row { display: flex; align-items: center; gap: 10px; margin-top: 1.25rem; }
+  .btn-primary {
+    padding: 10px 22px; font-size: 14px; font-weight: 500;
+    background: var(--teal-dark); color: #fff;
+    border: none; border-radius: var(--radius-sm);
+    cursor: pointer; font-family: var(--font-ui);
+    transition: opacity 0.15s;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .btn-primary:hover { opacity: 0.88; }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+  .status-text { font-size: 13px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+
+  /* Output */
+  .output-card {
+    background: var(--teal-light);
+    border-radius: var(--radius);
+    border: 1px solid rgba(15,110,86,0.15);
+    padding: 1.25rem 1.5rem;
+    margin-top: 1.25rem;
+    display: none;
+  }
+  .output-card.visible { display: block; }
+  .output-header {
+    display: flex; justify-content: space-between;
+    align-items: center; margin-bottom: 12px;
+  }
+  .output-label {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.07em;
+    text-transform: uppercase; color: var(--teal-dark);
+  }
+  .btn-copy {
+    font-size: 12px; padding: 5px 12px;
+    border: 1px solid rgba(15,110,86,0.3);
+    border-radius: var(--radius-sm);
+    background: none; cursor: pointer;
+    color: var(--teal-dark); font-family: var(--font-ui);
+    transition: all 0.15s;
+  }
+  .btn-copy:hover { background: rgba(15,110,86,0.1); }
+  .output-text {
+    font-size: 14px; line-height: 1.8;
+    color: var(--text); white-space: pre-wrap;
+    word-break: break-word; font-family: var(--font-ui);
+  }
+
+  /* Spinner */
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spinner {
+    width: 14px; height: 14px;
+    border: 2px solid var(--teal-pale);
+    border-top-color: var(--teal-dark);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: inline-block;
+  }
+
+  /* Error */
+  .error-msg { color: #c0392b; font-size: 13px; }
+
+  /* Footer */
+  footer {
+    text-align: center; padding: 2.5rem 2rem;
+    font-size: 12px; color: var(--text-hint);
+    border-top: 1px solid var(--border);
+    margin-top: 2rem;
+  }
+  footer a { color: var(--teal-mid); text-decoration: none; }
+
+  @media (max-width: 600px) {
+    main { padding: 1rem; }
+    .grid-2 { grid-template-columns: 1fr; }
+    .tabs { overflow-x: auto; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 16 16"><path d="M3 8h10M8 3v10" stroke-linecap="round"/><circle cx="8" cy="8" r="6.5"/></svg>
+      </div>
+      <span class="logo-text">Research Writing Tools</span>
+      <span class="logo-sub">Oncology &amp; Translational Science</span>
+    </div>
+    <button class="key-btn" onclick="openKeyModal()">
+      <span class="key-dot" id="key-dot"></span>
+      API Key
+    </button>
+  </div>
+</header>
+
+<!-- Key Modal -->
+<div class="modal-overlay" id="key-modal">
+  <div class="modal">
+    <h2>Anthropic API Key</h2>
+    <p>
+      Your key is stored only in your browser's local storage and is never sent anywhere except directly to Anthropic's API.<br><br>
+      Get a key at <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a>.
+    </p>
+    <input type="password" id="key-input" placeholder="sk-ant-..." autocomplete="off" />
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeKeyModal()">Cancel</button>
+      <button class="btn-save" onclick="saveKey()">Save key</button>
+    </div>
+    <p class="privacy-note">Your key is stored in localStorage on this device only. It is sent directly to api.anthropic.com — this site has no backend.</p>
+  </div>
+</div>
+
+<main>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab(0)" id="tab0">Scientific Communication Translator</button>
+    <button class="tab" onclick="switchTab(1)" id="tab1">Grant Narrative Drafter</button>
+  </div>
+
+  <!-- Panel 0: Sci Comms -->
+  <div id="panel0">
+    <div class="card">
+      <div class="card-title">Input</div>
+      <div class="field">
+        <label>Findings or analysis to communicate</label>
+        <textarea id="sci-input" rows="6" placeholder="Paste your findings, results, or analytical summary here. Include key data points, comparisons, or conclusions you need to convey..."></textarea>
+      </div>
+      <div class="grid-2">
+        <div class="field" style="margin-bottom:0">
+          <label>Audience</label>
+          <select id="sci-audience">
+            <option>PI / Investigator</option>
+            <option>Grant reviewer</option>
+            <option>External collaborator</option>
+            <option>Institutional leadership</option>
+            <option>Clinician / clinical staff</option>
+            <option>Industry partner</option>
+            <option>Lay / public audience</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label>Output format</label>
+          <select id="sci-format">
+            <option>Executive summary (3–4 sentences)</option>
+            <option>Narrative paragraph</option>
+            <option>Structured summary with key points</option>
+            <option>Email body</option>
+            <option>Slide talking points</option>
+            <option>Progress report section</option>
+          </select>
+        </div>
+      </div>
+      <div class="action-row">
+        <button class="btn-primary" onclick="translateComms()" id="sci-btn">Generate draft</button>
+        <span class="status-text" id="sci-status"></span>
+      </div>
+    </div>
+
+    <div class="output-card" id="sci-output">
+      <div class="output-header">
+        <span class="output-label">Draft output</span>
+        <button class="btn-copy" onclick="copyOut('sci-text', this)">Copy</button>
+      </div>
+      <div class="output-text" id="sci-text"></div>
+    </div>
+  </div>
+
+  <!-- Panel 1: Grant -->
+  <div id="panel1" style="display:none">
+    <div class="card">
+      <div class="card-title">Funding opportunity</div>
+      <div class="field">
+        <label>FOA / opportunity context</label>
+        <textarea id="grant-foa" rows="3" placeholder="Paste the funding opportunity title, sponsor priorities, page limits, or key aims. E.g. 'NIH R01, NCI, 12-page limit, focus on early detection of hematologic malignancies using multi-omics...'"></textarea>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Project context</div>
+      <div class="field">
+        <label>Project description</label>
+        <textarea id="grant-context" rows="5" placeholder="Describe the project: scientific aims, datasets or methods, partner institutions, preliminary data, knowledge gap it addresses, expected outcomes..."></textarea>
+      </div>
+      <div class="grid-2">
+        <div class="field" style="margin-bottom:0">
+          <label>Section to draft</label>
+          <select id="grant-section">
+            <option>Specific Aims</option>
+            <option>Significance</option>
+            <option>Innovation</option>
+            <option>Approach</option>
+            <option>Background and Preliminary Data</option>
+            <option>Budget Justification</option>
+            <option>Data Management Plan</option>
+            <option>Human Subjects / IRB section</option>
+            <option>Multi-site coordination plan</option>
+            <option>Executive Summary / Abstract</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label>Sponsor type</label>
+          <select id="grant-sponsor">
+            <option>NIH (federal)</option>
+            <option>NCI (federal, oncology)</option>
+            <option>Foundation (PCF, ACS, BCRF, etc.)</option>
+            <option>Industry / pharma</option>
+            <option>DoD / CDMRP</option>
+            <option>Internal / institutional</option>
+          </select>
+        </div>
+      </div>
+      <div class="action-row">
+        <button class="btn-primary" onclick="draftGrant()" id="grant-btn">Draft section</button>
+        <span class="status-text" id="grant-status"></span>
+      </div>
+    </div>
+
+    <div class="output-card" id="grant-output">
+      <div class="output-header">
+        <span class="output-label">Draft output</span>
+        <button class="btn-copy" onclick="copyOut('grant-text', this)">Copy</button>
+      </div>
+      <div class="output-text" id="grant-text"></div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  Built with the <a href="https://docs.anthropic.com" target="_blank">Anthropic API</a> &nbsp;·&nbsp;
+  Your API key stays on your device &nbsp;·&nbsp;
+  <a href="https://github.com" target="_blank">Open source on GitHub</a>
+</footer>
+
+<script>
+const PROFILE = `You are assisting a Scientific Operations Lead for Oncology Data and Strategic Partnerships at a major academic medical center (Winship Cancer Institute, Emory University School of Medicine). Their background: Ph.D. in Bioinformatics, MBA, 10+ years directing multi-institutional oncology and genomics programs. Core expertise: multimodal oncology data governance (IRB, DUA, HIPAA), scRNA-seq and single-cell transcriptomics, real-world evidence (RWE) analysis at population scale, cell therapy clinical trials, and multi-site grant coordination. They write in a formal, precise, first-person register — never casual, never hyperbolic.`;
+
+// Key management
+function getKey() { return localStorage.getItem('anthropic_key') || ''; }
+function openKeyModal() {
+  document.getElementById('key-input').value = getKey();
+  document.getElementById('key-modal').classList.add('open');
+}
+function closeKeyModal() { document.getElementById('key-modal').classList.remove('open'); }
+function saveKey() {
+  const k = document.getElementById('key-input').value.trim();
+  if (k) localStorage.setItem('anthropic_key', k);
+  else localStorage.removeItem('anthropic_key');
+  updateKeyDot();
+  closeKeyModal();
+}
+function updateKeyDot() {
+  document.getElementById('key-dot').className = 'key-dot' + (getKey() ? ' set' : '');
+}
+updateKeyDot();
+
+// Tab switching
+function switchTab(i) {
+  document.getElementById('panel0').style.display = i === 0 ? '' : 'none';
+  document.getElementById('panel1').style.display = i === 1 ? '' : 'none';
+  document.getElementById('tab0').className = 'tab' + (i === 0 ? ' active' : '');
+  document.getElementById('tab1').className = 'tab' + (i === 1 ? ' active' : '');
+}
+
+// API call
+async function callAPI(systemPrompt, userMessage, outTextId, outCardId, statusId, btnId) {
+  const key = getKey();
+  if (!key) { openKeyModal(); return; }
+
+  const btn = document.getElementById(btnId);
+  const statusEl = document.getElementById(statusId);
+  const outCard = document.getElementById(outCardId);
+  const outText = document.getElementById(outTextId);
+
+  btn.disabled = true;
+  outCard.classList.remove('visible');
+  statusEl.innerHTML = '<span class="spinner"></span> Generating…';
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': key,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-opus-4-5',
+        max_tokens: 1200,
+        system: systemPrompt,
+        messages: [{ role: 'user', content: userMessage }]
+      })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+    const text = data.content?.filter(b => b.type === 'text').map(b => b.text).join('') || '';
+    outText.textContent = text;
+    outCard.classList.add('visible');
+    statusEl.innerHTML = '';
+  } catch(e) {
+    statusEl.innerHTML = `<span class="error-msg">Error: ${e.message}</span>`;
+  }
+  btn.disabled = false;
+}
+
+async function translateComms() {
+  const findings = document.getElementById('sci-input').value.trim();
+  if (!findings) { alert('Please paste your findings first.'); return; }
+  const audience = document.getElementById('sci-audience').value;
+  const format = document.getElementById('sci-format').value;
+
+  const system = `${PROFILE}\n\nYour task: translate scientific findings or analytical results into a clear, precise communication tailored to a specific audience. Match the depth, vocabulary, and framing to what that audience needs to act on the information. Write in formal, confident prose — no hedging language, no hyperbole. Output only the communication itself, with no preamble.`;
+  const msg = `Audience: ${audience}\nFormat: ${format}\n\nFindings:\n${findings}\n\nWrite a ${format} for a ${audience} at the appropriate technical depth.`;
+  await callAPI(system, msg, 'sci-text', 'sci-output', 'sci-status', 'sci-btn');
+}
+
+async function draftGrant() {
+  const context = document.getElementById('grant-context').value.trim();
+  if (!context) { alert('Please describe the project context first.'); return; }
+  const foa = document.getElementById('grant-foa').value.trim();
+  const section = document.getElementById('grant-section').value;
+  const sponsor = document.getElementById('grant-sponsor').value;
+
+  const system = `${PROFILE}\n\nYour task: draft a grant narrative section in rigorous scientific writing. Follow conventions appropriate to the sponsor type. Write in formal, precise prose — active voice, strong verbs, no filler. Output only the draft text, ready to review and refine. Be specific, quantitative where possible, and clearly frame the knowledge gap and proposed contribution.`;
+  const msg = `Section: ${section}\nSponsor: ${sponsor}\n${foa ? `\nFOA context:\n${foa}\n` : ''}\nProject context:\n${context}\n\nDraft the ${section} section.`;
+  await callAPI(system, msg, 'grant-text', 'grant-output', 'grant-status', 'grant-btn');
+}
+
+function copyOut(textId, btn) {
+  const text = document.getElementById(textId).textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = 'Copied ✓';
+    setTimeout(() => btn.textContent = orig, 1800);
+  });
+}
+
+// Close modal on overlay click
+document.getElementById('key-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeKeyModal();
+});
+</script>
+</body>
+</html>
